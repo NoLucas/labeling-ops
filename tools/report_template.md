@@ -4,7 +4,7 @@
 
 ## Summary
 - Auto-confirmed: {auto} rows ({auto_pct}%)
-- Manually reviewed: {reviewed} rows ({reviewed_pct}%) — every row under {threshold} confidence
+- {reviewed_by}: {reviewed} rows ({reviewed_pct}%) — every row under {threshold} confidence
 - Spot-check accuracy on reviewed sample: {accuracy}
 
 ## Label distribution
@@ -18,7 +18,7 @@
 
 ## Method
 A decision model classifies each row against your category definitions and returns a
-calibrated confidence score. Rows below the threshold are checked by hand. The rule set
+calibrated confidence score. {method_review} The rule set
 used is in `rules.json`; the same rules can be re-run on new data.
 
 ## Next

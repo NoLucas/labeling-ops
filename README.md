@@ -22,7 +22,7 @@ python -m pytest
 4. `python tools/diagnose.py --input $J/output.csv --config $J/config.json --out $J/diagnosis.md` 를 돌리고 `diagnosis.md`를 읽는다. 겹침 쌍이 나오면 `instructions`에 우선순위 문장을 추가하고(`configs/_schema.md`), 고객이 정해야 하는 경계면 `replies/3_taxonomy_question.md`로 묻는다. 고친 이유는 `$J/notes.md`에 `## <질문 key>` 제목 아래 적는다.
 5. 3~4를 요약 출력의 자동 확정 비율과 진단이 납득될 때까지 반복한다. 무료 샘플 단계라면 여기서 `python tools/package.py --job $J --no-review`로 포장해 `replies/2_sample_delivered.md`와 함께 보낸다.
 6. 전체를 돌린다: 3번 명령에서 `--limit`을 뺀다. 끝나면 4번의 diagnose를 한 번 더 돌려 `diagnosis.md`를 전체 기준으로 갱신한다.
-7. `$J/output_review.csv`를 엑셀로 열어 `label` 컬럼을 검수한다. 맞으면 그대로 두고 틀리면 고친다. `row` 컬럼은 건드리지 않는다. 정렬·필터는 자유. CSV UTF-8로 같은 이름에 저장한다.
+7. 검수. 사람이 하면 `$J/output_review.csv`를 엑셀로 열어 `label` 컬럼을 고친다. 사람 없이 하려면 `python tools/ai_review.py --job $J`가 같은 파일의 `label`을 Claude로 다시 판정해 쓴다(`.env`에 `ANTHROPIC_API_KEY` 필요). 그 경우 9번에 `--reviewer ai`를 붙인다. 사람이 할 때는 맞으면 그대로 두고 틀리면 고친다. `row` 컬럼은 건드리지 않는다. 정렬·필터는 자유. CSV UTF-8로 같은 이름에 저장한다.
 8. 자동 확정된 행에서 50~100건을 뽑아 눈으로 보고 맞은 비율을 잰다. 이 값이 `--accuracy`다.
 9. `python tools/package.py --job $J --accuracy 0.94 --hours 2.5` → `$J/deliver.zip`. `result.xlsx`를 열어 검수한 행이 초록인지, `report.md`에 `{`가 남지 않았는지 본다.
 10. `deliver.zip`을 `replies/4_delivered.md`와 함께 보낸다. 3일 뒤 `replies/5_recurring_upsell.md`.
@@ -45,6 +45,7 @@ python tools/package.py --job $J
 |---|---|
 | `tools/batch_classify.py` | `output.csv`(전체), `output_review.csv`(검수 대상 + `row` 번호). 요약은 stdout, 진행은 stderr |
 | `tools/diagnose.py` | `diagnosis.md`. 겹침 쌍, 빈 카테고리, `other` 과다 |
+| `tools/ai_review.py` | `output_review.csv`의 `label`을 Claude로 재판정. `reviewer_changed`, `reviewer_reason` 컬럼 추가 |
 | `tools/package.py` | `final.csv`, `result.xlsx`, `report.md`, `rules.json`, `deliver.zip` |
 | `tools/common.py` | config 정규화, 컬럼 계약, CSV IO, 비용 추정. 모델 문자열은 여기에만 있다 |
 | `configs/` | 일감 유형별 초안 5종 |

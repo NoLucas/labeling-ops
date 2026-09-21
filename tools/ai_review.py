@@ -1,0 +1,142 @@
+"""검수 대상 행을 사람 대신 Claude가 다시 판정한다. output_review.csv의 label을 고쳐 쓴다.
+
+python tools/ai_review.py --job jobs/X [--model claude-opus-5] [--workers 4] [--limit N]
+
+Jev와 다른 모델이 규칙서를 읽고 판정하므로, Jev가 확신 없이 틀린 행을 잡는다. 그 뒤 package.py --reviewer ai.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+
+import common
+
+MODEL = "claude-opus-5"
+EFFORT = "medium"
+MAX_TOKENS = 512
+PROGRESS_EVERY = 50
+USD_PER_MILLION = {"input": 5.0, "cache_read": 0.5, "cache_write": 6.25, "output": 25.0}
+
+
+@dataclass(frozen=True)
+class Verdict:
+    labels: dict[str, str]  # 질문 key → 최종 라벨
+    reason: str
+
+
+def reviewable_questions(config: dict) -> list[tuple]:
+    """Claude가 다시 판정할 (question, 라벨 컬럼). score 질문은 카테고리가 아니라 그대로 둔다."""
+    return [(q, label_col) for q, label_col, _ in common.answer_fields(config) if q["type"] == "choice"]
+
+
+def rubric(config: dict) -> str:
+    parts = ["You are the second reviewer for a text labeling job. A first model already labeled each row and was "
+             "unsure. Read the rule set, then give the final label for each question. Choose exactly one of the "
+             "listed labels. Use the escape label only when no other label fits. Keep the reason to one sentence."]
+    for q, _ in reviewable_questions(config):
+        parts.append(f'\n## Question "{q["key"]}"\n{q.get("instructions") or ""}\nLabels:')
+        parts += [f"- {label}: {desc}" for label, desc in q["criteria"].items()]
+    return "\n".join(parts)
+
+
+def schema(config: dict) -> dict:
+    props = {q["key"]: {"type": "string", "enum": list(q["criteria"])} for q, _ in reviewable_questions(config)}
+    props["reason"] = {"type": "string"}
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+def row_prompt(row: dict, config: dict) -> str:
+    state = {col: row.get(col) or "" for col in [config["text_col"], *config["context_cols"]]}
+    first = {q["key"]: {"label": row[label_col], "probabilities": json.loads(row.get(common.PROBS_FIELD) or "{}").get(q["key"])}
+             for q, label_col in reviewable_questions(config)}
+    return f"Row:\n{json.dumps(state, ensure_ascii=False, indent=1)}\n\nFirst model's answer:\n{json.dumps(first, ensure_ascii=False)}"
+
+
+def claude_reviewer(config: dict, model: str = MODEL):
+    """행 하나를 판정하는 함수와, 누적 비용(USD)을 돌려주는 함수를 만든다."""
+    import anthropic
+
+    common.load_env()
+    client = anthropic.Anthropic()
+    system = [{"type": "text", "text": rubric(config), "cache_control": {"type": "ephemeral"}}]
+    fmt = {"type": "json_schema", "schema": schema(config)}
+    usage = {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0}
+
+    def review(row: dict) -> Verdict:
+        response = client.messages.create(
+            model=model, max_tokens=MAX_TOKENS, system=system,
+            output_config={"effort": EFFORT, "format": fmt},
+            messages=[{"role": "user", "content": row_prompt(row, config)}],
+        )
+        usage["input"] += response.usage.input_tokens
+        usage["cache_read"] += response.usage.cache_read_input_tokens or 0
+        usage["cache_write"] += response.usage.cache_creation_input_tokens or 0
+        usage["output"] += response.usage.output_tokens
+        if response.stop_reason != "end_turn":
+            raise RuntimeError(f"unexpected stop_reason {response.stop_reason}")
+        data = json.loads(next(b.text for b in response.content if b.type == "text"))
+        return Verdict({k: v for k, v in data.items() if k != "reason"}, data["reason"])
+
+    def cost() -> float:
+        return sum(usage[k] / 1_000_000 * USD_PER_MILLION[k] for k in usage)
+
+    return review, cost
+
+
+def review_rows(rows, config: dict, reviewer, workers: int) -> list[dict]:
+    """label 컬럼을 판정 결과로 바꾼 행 목록. reviewer_reason과 reviewer_changed 컬럼이 붙는다."""
+    questions = reviewable_questions(config)
+    primary_col = questions[0][1] if questions else None
+    done = 0
+
+    def one(row):
+        nonlocal done
+        verdict = reviewer(row)
+        out = dict(row)
+        for q, label_col in questions:
+            out[label_col] = verdict.labels[q["key"]]
+        if primary_col and primary_col != "label":
+            out["label"] = out[primary_col]
+        out["reviewer_changed"] = int(any(out[c] != row[c] for _, c in questions))
+        out["reviewer_reason"] = verdict.reason
+        done += 1
+        if done % PROGRESS_EVERY == 0 or done == len(rows):
+            print(f"{done}/{len(rows)}", file=sys.stderr)
+        return out
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(one, rows))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--job", required=True)
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--limit", type=int)
+    args = parser.parse_args(argv)
+
+    job = Path(args.job)
+    config = common.load_config(job / "config.json")
+    path = job / "output_review.csv"
+    rows = common.read_csv(path)[: args.limit]
+    if not rows:
+        raise SystemExit(f"{path} has no rows to review")
+    if "reviewer_reason" in rows[0]:
+        raise SystemExit(f"{path} was already reviewed by a model")
+    reviewer, cost = claude_reviewer(config, args.model)
+    reviewed = review_rows(rows, config, reviewer, args.workers)
+    fields = [*rows[0], "reviewer_changed", "reviewer_reason"]
+    common.write_csv(path, reviewed, fields)
+    changed = sum(r["reviewer_changed"] for r in reviewed)
+    print(f"reviewed: {len(reviewed)}   labels changed: {changed}   cost: ${cost():.4f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

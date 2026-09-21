@@ -1,6 +1,6 @@
 """검수 결과를 합쳐 납품 ZIP(result.xlsx, result.csv, report.md, rules.json)을 만든다.
 
-python tools/package.py --job jobs/X [--accuracy 0.94] [--hours 2.5] [--client NAME] [--no-review]
+python tools/package.py --job jobs/X [--accuracy 0.94] [--hours 2.5] [--client NAME] [--no-review] [--reviewer human|ai]
 """
 
 from __future__ import annotations
@@ -26,6 +26,10 @@ REVIEWED_FIELD = "reviewed"
 INTERNAL_FIELDS = (common.PROBS_FIELD, "note")
 TEMPLATE = Path(__file__).resolve().parent / "report_template.md"
 # 앞의 FF는 불투명 알파. 00이면 일부 뷰어가 투명으로 읽는다.
+REVIEWERS = {
+    "human": ("Manually reviewed", "Rows below the threshold are checked by hand."),
+    "ai": ("Reviewed by a second model", "Rows below the threshold are re-judged by a second, independent model that reads the same rule set."),
+}
 GREEN, RED, YELLOW = "FFE2F0D9", "FFF8CECE", "FFFFF2CC"
 MAX_COLUMN_WIDTH = 60
 # 배달 이름 → job 폴더 안의 파일
@@ -126,7 +130,7 @@ def markdown_table(header, body) -> str:
     return "\n".join(lines)
 
 
-def render_report(rows, config: dict, diagnosis: str, client: str, accuracy, hours) -> str:
+def render_report(rows, config: dict, diagnosis: str, client: str, accuracy, hours, reviewer: str = "human") -> str:
     total = len(rows)
     reviewed = sum(row[REVIEWED_FIELD] for row in rows)
     values = {
@@ -145,6 +149,8 @@ def render_report(rows, config: dict, diagnosis: str, client: str, accuracy, hou
             ("Confidence", "Rows", "%"), common.confidence_bands(rows, config["review_threshold"])
         ),
         "diagnosis": diagnosis.strip(),
+        "reviewed_by": REVIEWERS[reviewer][0],
+        "method_review": REVIEWERS[reviewer][1],
     }
     return TEMPLATE.read_text(encoding="utf-8").format_map(values)
 
@@ -184,6 +190,7 @@ def main(argv=None) -> int:
     parser.add_argument("--hours", type=float)
     parser.add_argument("--client", help="기본값은 job 폴더 이름의 날짜 뒤 부분")
     parser.add_argument("--no-review", action="store_true", help="검수 없이 포장. 무료 샘플용: 노랑·빨강이 그대로 보인다")
+    parser.add_argument("--reviewer", choices=sorted(REVIEWERS), default="human", help="리포트에 적을 검수 주체. ai_review.py를 썼으면 ai")
     args = parser.parse_args(argv)
 
     job = Path(args.job)
@@ -211,7 +218,7 @@ def main(argv=None) -> int:
         diagnosis = diagnosis_path.read_text(encoding="utf-8")
     else:
         diagnosis = diagnose.render(diagnose.diagnose(out_rows, config))
-    report = render_report(final_rows, config, diagnosis, args.client or client_name(job), args.accuracy, args.hours)
+    report = render_report(final_rows, config, diagnosis, args.client or client_name(job), args.accuracy, args.hours, args.reviewer)
     (job / "report.md").write_text(report, encoding="utf-8")
 
     notes = tuning_notes(job / "notes.md", [q["key"] for q in config["questions"]])
