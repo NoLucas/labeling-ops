@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -30,6 +31,10 @@ RUNS = ROOT / "jobs" / "tuning" / "runs"
 SPLITS = ("dev", "holdout", "fresh")
 # 튜닝 전체가 쓸 수 있는 API 비용 상한(USD). 모든 시도의 run.json을 합산해 넘으면 실행을 거부한다.
 COST_CAP_USD = 2.50
+# dev 시도는 여기서 멈춘다. 남는 금액은 최종 판정(holdout, fresh)의 몫이다.
+DEV_COST_CAP_USD = 1.90
+# holdout과 fresh는 최종 판정 때만 연다. 튜닝 중에 한 번이라도 보면 더는 held-out이 아니다.
+FINAL_SPLITS_ENV = "LOPS_FINAL"
 WORKERS = 8
 TAG = re.compile(r"<[^>]{1,80}>")
 
@@ -56,9 +61,12 @@ def run(name: str, config_path: Path, split: str, limit, use_clean_html: bool) -
         print(f"reusing {run_dir} (no API calls)", file=sys.stderr)
         return run_dir
 
+    if split != "dev" and os.environ.get(FINAL_SPLITS_ENV) != "1":
+        raise SystemExit(f"{split} is locked until the final verdict. Tune on dev.")
     spent = spent_so_far()
-    if spent >= COST_CAP_USD:
-        raise SystemExit(f"cost cap reached: ${spent:.3f} of ${COST_CAP_USD:.2f} spent. No more live runs.")
+    cap = DEV_COST_CAP_USD if split == "dev" else COST_CAP_USD
+    if spent >= cap:
+        raise SystemExit(f"cost cap reached: ${spent:.3f} of ${cap:.2f} spent. No more live runs on {split}.")
 
     rows = common.read_csv(DATA / f"{split}.csv")[:limit]
     text_col = config["text_col"]
