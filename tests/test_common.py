@@ -112,7 +112,7 @@ def test_confidence_bands_use_the_threshold_as_an_edge():
 
 def test_label_distribution_sorts_by_count_and_names_failures():
     rows = [{"label": "a"}, {"label": "b"}, {"label": "b"}, {"label": ""}]
-    assert common.label_distribution(rows) == [("b", 2, 50.0), ("(failed)", 1, 25.0), ("a", 1, 25.0)]
+    assert common.label_distribution(rows) == [("b", 2, 50.0), ("(unlabeled)", 1, 25.0), ("a", 1, 25.0)]
 
 
 def test_csv_round_trip_writes_a_bom_for_excel(tmp_path):

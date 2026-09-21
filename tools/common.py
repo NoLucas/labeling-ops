@@ -95,13 +95,20 @@ def _normalize_question(q: dict) -> dict:
     }
 
 
+def answer_fields(config: dict) -> list[tuple]:
+    """질문별 (question, 라벨 컬럼, 신뢰도 컬럼). 질문이 하나면 label/confidence가 곧 그 질문이다."""
+    questions = config["questions"]
+    if len(questions) == 1:
+        return [(questions[0], "label", "confidence")]
+    return [(q, f'{q["key"]}_label', f'{q["key"]}_confidence') for q in questions]
+
+
 def output_fields(input_fields, config: dict) -> list[str]:
     """§3.1 컬럼 계약. 원본 → label/confidence/needs_review/note → 질문별 컬럼 → probs_json."""
     added = list(RESULT_FIELDS)
-    questions = config["questions"]
-    if len(questions) > 1:
-        for q in questions:
-            added += [f'{q["key"]}_label', f'{q["key"]}_confidence']
+    for _, label_col, confidence_col in answer_fields(config):
+        if label_col not in added:
+            added += [label_col, confidence_col]
     added.append(PROBS_FIELD)
     clash = [f for f in input_fields if f in added]
     if clash:
@@ -163,7 +170,7 @@ def confidence_bands(rows, threshold: float, key: str = "confidence") -> list[tu
 
 def label_distribution(rows, key: str = "label") -> list[tuple]:
     """(라벨, 건수, %) 목록, 건수 내림차순. 빈 라벨은 실패 행이다."""
-    counts = Counter(row.get(key) or "(failed)" for row in rows)
+    counts = Counter(row.get(key) or "(unlabeled)" for row in rows)
     total = len(rows)
     ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return [(label, n, _pct(n, total)) for label, n in ordered]
