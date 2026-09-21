@@ -1,0 +1,20 @@
+{
+  "job_type": "content_topic",
+  "questions": [
+    {
+      "key": "topic",
+      "instructions": "Which news desk would run this story? Pick the main subject of the story.",
+      "criteria": {
+        "world": "International affairs, politics, government, war, conflict, diplomacy, disasters and crime in any country.",
+        "sports": "Competitive sports, athletes, teams, matches, results, transfers and sports business such as league deals.",
+        "business": "Companies, earnings, markets, the economy, oil prices, jobs, mergers and regulation of firms.",
+        "sci_tech": "Technology products and companies' technology, software, the internet, gadgets, science, space, health research and the environment.",
+        "other": "Does not fit any desk above."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": [],
+  "review_threshold": 0.75,
+  "language": "en"
+}
