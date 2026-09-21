@@ -1,0 +1,1 @@
+Delivered! {total} rows labeled. {reviewed} rows ({reviewed_pct}%) were under the confidence threshold and I checked those by hand. Attached: result.xlsx (flagged rows highlighted), result.csv, a short accuracy report, and rules.json — the exact rule set used, so you can see why each row landed where it did. Re-runs on an updated taxonomy are free for 7 days.

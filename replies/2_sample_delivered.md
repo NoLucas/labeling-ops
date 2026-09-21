@@ -1,0 +1,1 @@
+Here's your sample (screenshot attached). Spot-check accuracy: {accuracy}%. Rows under {threshold} confidence are flagged yellow — those are the ones you'd want a human to glance at. One note on your categories: {one_diagnosis_line}. Ready to run the full {total} rows whenever you are — same format, delivered within 24h.

@@ -1,0 +1,27 @@
+{
+  "job_type": "content_topic",
+  "questions": [
+    {
+      "key": "topic",
+      "instructions": "What is this piece of content mainly about? Pick the subject of the piece, not the section it might be filed under.",
+      "criteria": {
+        "tech": "Software, hardware, the internet, AI, gadgets and the technology industry's products. A tech company's earnings belong to business.",
+        "business": "Companies, industries, management, startups, deals, jobs and the economy as it affects firms. Personal money belongs to finance.",
+        "politics": "Government, elections, legislation, public policy, diplomacy and political figures.",
+        "sports": "Competitive sports, athletes, teams, matches and results. Personal fitness routines belong to health.",
+        "health": "Medicine, diseases, mental health, nutrition, fitness and healthcare systems. Laboratory research with no patient angle belongs to science.",
+        "science": "Research and discovery in the natural sciences: physics, biology, space, climate, environment.",
+        "entertainment": "Film, television, music, games, celebrities, books and the arts.",
+        "lifestyle": "Home, food, fashion, relationships, parenting and everyday living. A trip report belongs to travel.",
+        "education": "Schools, universities, teaching, learning methods, exams and student life.",
+        "finance": "Personal money and markets: investing, banking, crypto, taxes, real estate prices, retirement.",
+        "travel": "Destinations, trips, transport for leisure, hotels and travel advice.",
+        "other": "Does not fit any topic above, or has no clear single subject: obituaries, weather, listings, notices."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": ["title"],
+  "review_threshold": 0.7,
+  "language": "en"
+}

@@ -1,0 +1,19 @@
+{
+  "job_type": "lead_qualify",
+  "questions": [
+    {
+      "key": "fit",
+      "instructions": "How well does this lead match the ideal customer profile? Ideal customer profile: {{ICP_DESCRIPTION}}",
+      "criteria": {
+        "qualified": "Matches the ideal customer profile on company type and role, and the notes show a current need, budget or timeline. Worth a sales call now.",
+        "nurture": "Matches the profile on company or role but shows no current need, or shows a need but the contact lacks buying authority. Worth keeping warm, not calling.",
+        "disqualified": "Clearly outside the profile: wrong industry, wrong size, student, competitor, job seeker or vendor selling to us.",
+        "other": "Not enough information to judge fit, or the record is not a lead at all: test entries, duplicates, empty notes."
+      }
+    }
+  ],
+  "text_col": "notes",
+  "context_cols": ["company", "title"],
+  "review_threshold": 0.8,
+  "language": "en"
+}

@@ -1,0 +1,33 @@
+{
+  "job_type": "ticket_tagging",
+  "questions": [
+    {
+      "key": "category",
+      "instructions": "What is the main thing this customer needs help with? If the ticket raises several issues, pick the one the customer wants solved first.",
+      "criteria": {
+        "billing": "Charges, refunds, invoices, payment methods, pricing or plan changes. A failed payment that locks the account is still billing.",
+        "technical": "The product does not work as expected: bugs, errors, crashes, slow performance, integration or setup problems.",
+        "account": "Access and identity: login, password reset, email change, permissions, closing or merging accounts. Not payment details.",
+        "shipping": "Physical delivery: tracking, delays, lost or damaged parcels, address changes, returns of shipped goods.",
+        "feature_request": "The product works as designed and the customer asks for something new or different. No anger and no broken behavior.",
+        "complaint": "The customer is mainly expressing dissatisfaction with service, staff or policy, without a specific fixable issue from the categories above.",
+        "other": "Does not fit any category above: spam, sales inquiries, partnership offers, messages with no clear request."
+      }
+    },
+    {
+      "key": "urgency",
+      "type": "score",
+      "instructions": "How soon does this ticket need a human reply? Judge by the customer's actual situation, not by how strongly it is worded.",
+      "criteria": [
+        "Informational. No reply needed, or any time is fine.",
+        "Needs reply this week. The customer is waiting but can keep working.",
+        "Needs reply today. The customer is blocked or a deadline is close.",
+        "Service is down or money is stuck. Every hour costs the customer."
+      ]
+    }
+  ],
+  "text_col": "body",
+  "context_cols": ["subject"],
+  "review_threshold": 0.7,
+  "language": "en"
+}

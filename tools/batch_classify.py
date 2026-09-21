@@ -172,6 +172,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     config = common.load_config(args.config)
+    if "{{" in json.dumps(config["questions"]):
+        raise SystemExit(f"{args.config} still has a {{{{...}}}} placeholder. Fill it in before running.")
     rows = common.read_csv(args.input)[: args.limit]
     if not rows:
         raise SystemExit(f"{args.input} has no rows")

@@ -1,6 +1,6 @@
 """검수 결과를 합쳐 납품 ZIP(result.xlsx, result.csv, report.md, rules.json)을 만든다.
 
-python tools/package.py --job jobs/X [--accuracy 0.94] [--hours 2.5] [--client NAME]
+python tools/package.py --job jobs/X [--accuracy 0.94] [--hours 2.5] [--client NAME] [--no-review]
 """
 
 from __future__ import annotations
@@ -183,15 +183,17 @@ def main(argv=None) -> int:
     parser.add_argument("--accuracy", type=float, help="검수 샘플에서 사람이 잰 정확도 (0~1)")
     parser.add_argument("--hours", type=float)
     parser.add_argument("--client", help="기본값은 job 폴더 이름의 날짜 뒤 부분")
+    parser.add_argument("--no-review", action="store_true", help="검수 없이 포장. 무료 샘플용: 노랑·빨강이 그대로 보인다")
     args = parser.parse_args(argv)
 
     job = Path(args.job)
-    for name in ("config.json", "output.csv", "output_review.csv"):
+    required = ["config.json", "output.csv"] + ([] if args.no_review else ["output_review.csv"])
+    for name in required:
         if not (job / name).exists():
             raise SystemExit(f"{job / name} is missing")
     config = common.load_config(job / "config.json")
     out_rows = common.read_csv(job / "output.csv")
-    review_rows = common.read_csv(job / "output_review.csv")
+    review_rows = [] if args.no_review else common.read_csv(job / "output_review.csv")
 
     merged = merge_review(out_rows, review_rows, config)
     label_cols = [col for _, col, _ in common.answer_fields(config)]

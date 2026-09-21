@@ -1,0 +1,20 @@
+{
+  "job_type": "sentiment_3",
+  "questions": [
+    {
+      "key": "sentiment",
+      "instructions": "What is the author's overall feeling about the thing they are writing about? Sarcasm counts as negative. A complaint with a resolved ending is mixed.",
+      "criteria": {
+        "positive": "The author is satisfied, pleased or recommending. Minor caveats are fine if the overall verdict is good.",
+        "neutral": "Factual or descriptive text with no clear feeling either way: questions, specifications, plain status updates.",
+        "negative": "The author is dissatisfied, disappointed, angry or warning others off. Sarcastic praise belongs here.",
+        "mixed": "Clear positive and clear negative points with neither winning, or a complaint that ends resolved and satisfied.",
+        "other": "Sentiment cannot be judged: not about the subject, unreadable, not in a language that can be understood, or empty of opinion and fact alike."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": [],
+  "review_threshold": 0.8,
+  "language": "en"
+}

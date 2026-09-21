@@ -1,0 +1,23 @@
+{
+  "job_type": "product_taxonomy",
+  "questions": [
+    {
+      "key": "category",
+      "instructions": "Which product category does this listing belong to? Judge by what the item is, not by who might buy it.",
+      "criteria": {
+        "electronics": "Devices that need power or a data connection, and their accessories: phones, computers, audio, cameras, cables, chargers. A powered kitchen or cleaning appliance belongs to home, not here.",
+        "apparel": "Things a person wears or carries on the body: clothing, footwear, bags, jewelry, watches without smart features. Sportswear bought for a specific sport belongs to sports.",
+        "home": "Furniture, kitchenware, bedding, decor, storage, hand tools, and household appliances such as kettles, vacuums and air fryers.",
+        "beauty": "Skincare, makeup, hair care, fragrance, grooming tools and personal hygiene products. Vitamins and supplements belong to grocery.",
+        "sports": "Equipment and clothing made for a specific sport, fitness or outdoor activity: weights, bikes, tents, yoga mats, running shoes sold as performance gear.",
+        "toys": "Toys, games, puzzles and hobby kits, mainly for children. Video game consoles and controllers belong to electronics.",
+        "grocery": "Food, drinks, supplements, pet food and household consumables that get used up, such as detergent and paper towels.",
+        "other": "Does not fit any category above, or the listing has too little information to tell: gift cards, services, tickets, books, automotive parts."
+      }
+    }
+  ],
+  "text_col": "description",
+  "context_cols": ["title"],
+  "review_threshold": 0.75,
+  "language": "en"
+}

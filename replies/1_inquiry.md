@@ -1,0 +1,1 @@
+Thanks for reaching out! To give you a free sample: send me ~100 rows (CSV or Sheet) and your list of categories with a one-line description of each. I'll return labeled results with confidence scores within a few hours, no charge. If it looks right, we go for the full set.
