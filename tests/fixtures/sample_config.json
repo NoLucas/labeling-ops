@@ -1,0 +1,23 @@
+{
+  "job_type": "product_taxonomy",
+  "questions": [
+    {
+      "key": "category",
+      "instructions": "Which product category does this listing belong to",
+      "criteria": {
+        "electronics": "Devices, appliances, computer accessories, cables",
+        "apparel": "Clothing, footwear, bags, jewelry",
+        "home": "Furniture, kitchen, bedding, decor, tools",
+        "toys": "Toys, games and puzzles for children",
+        "other": "Does not fit any category above"
+      }
+    }
+  ],
+  "text_col": "description",
+  "context_cols": [
+    "title",
+    "brand"
+  ],
+  "review_threshold": 0.75,
+  "language": "en"
+}
