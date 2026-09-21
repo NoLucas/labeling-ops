@@ -1,0 +1,20 @@
+{
+  "job_type": "content_topic",
+  "questions": [
+    {
+      "key": "topic",
+      "instructions": "Which news desk would run this story? Pick the main subject of the story. When a story touches two desks: taxes, budgets, tariffs, trade disputes, labor strikes outside sports and economic policy go to business even when a government is the actor, and the internet, computers or science go to sci_tech even when a government, a court or a crime is involved. Election campaigns and diplomacy between countries stay with world even when they discuss taxes, budgets or the economy; only a story that is mainly about a tariff or a trade dispute goes to business.",
+      "criteria": {
+        "world": "International affairs, politics, government, war, conflict, diplomacy, disasters and crime in any country.",
+        "sports": "Competitive sports, athletes, teams, matches, results, transfers and sports business such as league deals.",
+        "business": "Companies, earnings, markets, the economy, oil prices, jobs, mergers and regulation of firms.",
+        "sci_tech": "Technology products and companies' technology, software, the internet, gadgets, science, space, health research and the environment.",
+        "other": "Does not fit any desk above."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": [],
+  "review_threshold": 0.75,
+  "language": "en"
+}

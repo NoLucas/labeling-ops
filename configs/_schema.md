@@ -37,7 +37,9 @@
 
 - `choice` 질문에 `other`가 없으면 로드할 때 자동으로 붙는다. 그래도 직접 쓰는 편이 낫다. 무엇이 `other`인지 예를 들어 줄 수 있다.
 - criteria는 단어가 아니라 **문장**으로 쓴다. 헷갈리는 이웃 카테고리와의 경계를 그 문장 안에 적는다. 예: "A powered kitchen appliance belongs to home, not here."
-- `diagnose.py`가 겹침 쌍을 보고하면 두 라벨의 설명에 경계 문장을 추가하고 다시 돌린다.
+- `diagnose.py`가 겹침 쌍을 보고하면 두 라벨에 걸치는 기사가 어느 쪽으로 가는지 **`instructions`에 우선순위 문장**으로 적고 다시 돌린다. 실측에서 가장 효과가 컸던 자리다(`bench/RESULTS.md`). 예: "taxes, budgets and trade disputes go to business even when a government is the actor." 주체(정부, 회사)가 아니라 주제로 가른다.
+- 설명을 줄여 비용을 아끼려 하지 않는다. 실측에서 설명을 지우면 정확도가 1.75%p 떨어졌다.
+- 데이터 형식에 기대는 규칙(출처 태그, 링크 모양)은 쓰지 않는다. 고객이 읽고 동의할 수 있는 문장만 규칙이다.
 - `{{...}}` 자리 표시가 남아 있으면 `batch_classify.py`가 실행을 거부한다. `lead_qualify.json`의 `{{ICP_DESCRIPTION}}`이 그렇다.
 - 첫 질문이 대표 질문이다. 출력의 `label`/`confidence`는 첫 질문의 값이다.
 - 예전 단일 형식(`questions` 없이 최상위에 `instructions`/`criteria`)도 읽힌다. 질문 key는 `label`이 된다.
