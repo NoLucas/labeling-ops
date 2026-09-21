@@ -12,6 +12,8 @@ from collections import Counter
 import common
 
 REVIEW_BUDGET = 0.10
+# 검수 비율별 납품 정확도를 볼 지점들. 검수자가 완벽하다고 가정한 상한이다.
+DELIVERY_BUDGETS = (0.05, 0.10, 0.15, 0.20)
 
 
 def ensemble_members(config: dict) -> list[tuple]:
@@ -63,6 +65,12 @@ def score(rows, truth: dict, config: dict, id_col: str = "id", baseline_rows=Non
         "accuracy": round(100 * (total - sum(wrong)) / total, 2),
         "escaped_at_10": round(100 * escaped / total, 2),
         "escaped_rows": escaped,
+        "delivered_accuracy_by_review_share": {
+            f"{int(100 * budget)}%": round(
+                100 - 100 * sum(1 for i, w in enumerate(wrong) if w and i not in review_set(rows, members, budget)) / total, 2
+            )
+            for budget in DELIVERY_BUDGETS
+        },
         "disagreements": sum(1 for row in rows if review_priority(row, members) == -1.0),
         "threshold": config["review_threshold"],
         "review_share_at_threshold": round(100 * (total - len(auto)) / total, 2),

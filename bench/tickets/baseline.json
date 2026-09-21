@@ -1,0 +1,27 @@
+{
+  "job_type": "ticket_tagging",
+  "questions": [
+    {
+      "key": "category",
+      "instructions": "What is this customer asking for help with?",
+      "criteria": {
+        "order": "Placing, changing, cancelling or tracking an order.",
+        "shipping": "Setting up or changing a shipping address.",
+        "cancel": "Questions about cancellation fees or penalties.",
+        "invoice": "Finding, checking or downloading an invoice or bill.",
+        "payment": "Accepted payment methods, or a problem while paying.",
+        "refund": "Refund policy, requesting a refund, or tracking a refund.",
+        "feedback": "Filing a complaint or leaving a review.",
+        "contact": "Wanting to reach customer service or talk to a human agent.",
+        "account": "Creating, editing, deleting or switching an account, registration problems, password recovery.",
+        "delivery": "Delivery options and how long delivery takes.",
+        "subscription": "Newsletter subscription: signing up or unsubscribing.",
+        "other": "Does not fit any category above."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": [],
+  "review_threshold": 0.75,
+  "language": "en"
+}

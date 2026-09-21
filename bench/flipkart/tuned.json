@@ -1,0 +1,34 @@
+{
+  "job_type": "product_taxonomy",
+  "questions": [
+    {
+      "key": "category",
+      "instructions": "Which department of the marketplace does this product listing belong to? Judge by what the item is, not by who might buy it. When a listing fits two departments: clothing made for babies goes to baby_care, not clothing; a phone holder or charger made for use in a car goes to automotive; plant containers and planters go to tools_hardware; kitchen linen such as aprons and kitchen towels goes to home_furnishing; beds and houses for pets go to furniture; small USB-powered gadgets for a laptop, such as a USB light, go to computers.",
+      "criteria": {
+        "clothing": "Garments for women, men and children: shirts, dresses, kurtas, trousers, lingerie, sleepwear, socks, ethnic wear. Clothing made for babies belongs to baby_care, not here.",
+        "jewellery": "Rings, necklaces, earrings, bangles, bracelets, pendants, anklets and precious coins.",
+        "footwear": "Shoes, sandals, boots, slippers and flip-flops for adults and children.",
+        "mobiles_accessories": "Mobile phones and tablets and their accessories: cases, covers, screen guards, chargers, power banks, headsets, cables.",
+        "automotive": "Car and motorcycle accessories and parts: seat covers, car mats, helmets, body covers, car chargers, vehicle lights and care products.",
+        "home_decor_festive_needs": "Decorative items for the home: showpieces, wall art, paintings, stickers, clocks, candles, vases, photo frames, religious idols and festive decorations.",
+        "beauty_and_personal_care": "Makeup, skincare, hair care, fragrances, bath products, grooming and personal hygiene items.",
+        "home_furnishing": "Textiles for the home: bedsheets, blankets, quilts, curtains, cushion covers, towels, carpets, mats and sofa covers.",
+        "kitchen_dining": "Cookware, tableware, mugs, bottles, lunch boxes, kitchen tools, storage containers and non-electric kitchen items.",
+        "computers": "Laptops, desktops, tablets sold as computers, components, keyboards, mice, routers, storage, printers, software, laptop bags and skins.",
+        "watches": "Wristwatches and clocks worn on the body for men, women and children.",
+        "baby_care": "Products for babies and infants, including baby clothing such as rompers, bodysuits and baby sets, plus diapers, feeding, baby bedding, strollers, baby bath and skin care, infant toys and gear.",
+        "tools_hardware": "Hand tools, power tools, tool kits, hardware fittings, locks, measuring tools and gardening tools.",
+        "toys_school_supplies": "Toys, games, puzzles, soft toys, school bags, lunch kits for school, art sets for children and other school supplies.",
+        "pens_stationery": "Pens, pencils, notebooks, diaries, files, office supplies, art and craft materials and calculators.",
+        "bags_wallets_belts": "Handbags, backpacks, wallets, clutches, luggage, belts and travel accessories.",
+        "furniture": "Furniture: beds, sofas, tables, chairs, shelves, wardrobes, bean bags and mattresses.",
+        "sports_fitness": "Sports equipment and fitness gear: balls, bats, rackets, gym equipment, yoga mats, cycling and swimming gear, supports.",
+        "other": "Does not fit any category above: cameras, gaming, sunglasses and eyewear, pet supplies, e-books, home improvement, entertainment devices, health appliances and anything else."
+      }
+    }
+  ],
+  "text_col": "text",
+  "context_cols": [],
+  "review_threshold": 0.75,
+  "language": "en"
+}
