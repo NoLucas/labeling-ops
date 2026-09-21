@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import os
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -26,8 +28,21 @@ PROBS_FIELD = "probs_json"
 QUESTION_TYPES = ("choice", "score")
 
 
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+
 class ConfigError(ValueError):
     pass
+
+
+def load_env(path=ENV_FILE) -> None:
+    """.env의 값을 환경 변수로 올린다. 이미 설정된 변수는 건드리지 않는다. KEY=값, KEY: 값 둘 다 읽는다."""
+    if not Path(path).exists():
+        return
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        match = re.fullmatch(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*[=:]\s*(.*?)\s*", line)
+        if match and not line.lstrip().startswith("#"):
+            os.environ.setdefault(match.group(1), match.group(2).strip("\"'"))
 
 
 def load_config(path) -> dict:

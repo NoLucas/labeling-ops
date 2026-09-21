@@ -72,13 +72,32 @@ def test_a_margin_of_exactly_point_two_is_not_close():
     assert diagnose.diagnose(make_rows(specs), topic_config(["a", "b"]))["topic"] == []
 
 
-def test_a_pair_under_one_percent_of_rows_is_noise():
+def test_a_single_close_row_is_noise():
     specs = (
         [("a", {"a": 0.5, "b": 0.45, "other": 0.05})]
         + [("a", {"a": 0.9, "b": 0.05, "other": 0.05})] * 100
         + [("b", {"a": 0.05, "b": 0.9, "other": 0.05})] * 100
     )
     assert diagnose.diagnose(make_rows(specs), topic_config(["a", "b"]))["topic"] == []
+
+
+def test_a_pair_under_half_a_percent_of_rows_is_noise():
+    specs = (
+        [("a", {"a": 0.5, "b": 0.45, "other": 0.05})] * 4
+        + [("a", {"a": 0.9, "b": 0.05, "other": 0.05})] * 498
+        + [("b", {"a": 0.05, "b": 0.9, "other": 0.05})] * 499
+    )
+    assert diagnose.diagnose(make_rows(specs), topic_config(["a", "b"]))["topic"] == []
+
+
+def test_a_pair_just_under_one_percent_of_rows_is_reported():
+    specs = (
+        [("a", {"a": 0.5, "b": 0.45, "other": 0.05})] * 9
+        + [("a", {"a": 0.9, "b": 0.05, "other": 0.05})] * 495
+        + [("b", {"a": 0.05, "b": 0.9, "other": 0.05})] * 496
+    )
+    (finding,) = diagnose.diagnose(make_rows(specs), topic_config(["a", "b"]))["topic"]
+    assert (finding.labels, finding.count) == (("a", "b"), 9)
 
 
 def test_only_the_three_largest_pairs_are_reported():

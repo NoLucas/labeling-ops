@@ -40,6 +40,7 @@ def jev_source(config: dict):
     """실제 API. 질문이 몇 개든 행당 system_one 호출은 한 번이다."""
     from typesafe_sdk import ChoiceAnswer, TypeSafeAuthenticationError, TypeSafeClient, TypeSafeError
 
+    common.load_env()
     client = TypeSafeClient(model=common.MODEL)
     questions = {
         q["key"]: {"type": q["type"], "instructions": q["instructions"], "criteria": q["criteria"]}

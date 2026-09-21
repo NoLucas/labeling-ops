@@ -16,8 +16,10 @@ import common
 
 CLOSE_MARGIN = 0.20
 MAX_OVERLAP_PAIRS = 3
-# 1만 건이면 어느 쌍이든 몇 행은 걸린다. 전체의 1% 미만인 쌍은 경계 문제가 아니라 잡음으로 본다.
-MIN_OVERLAP_SHARE = 0.01
+# 1만 건이면 어느 쌍이든 몇 행은 걸린다. 그래서 바닥을 두되 낮게 둔다.
+# AG News 5,000건 실측에서 가장 큰 혼동 쌍이 전체의 0.9%였다. 1%로 두면 그것을 놓친다.
+MIN_OVERLAP_SHARE = 0.005
+MIN_OVERLAP_ROWS = 2
 EMPTY_SHARE = 0.01
 OTHER_SHARE = 0.05
 OTHER_SAMPLES = 10
@@ -54,7 +56,7 @@ def diagnose_question(rows, question: dict, label_col: str, text_col: str) -> li
         if round(probs[first] - probs[second], 6) < CLOSE_MARGIN:
             close_pairs[tuple(sorted((first, second), key=order.index))] += 1
     for (a, b), n in close_pairs.most_common(MAX_OVERLAP_PAIRS):
-        if n >= MIN_OVERLAP_SHARE * total:
+        if n >= max(MIN_OVERLAP_ROWS, MIN_OVERLAP_SHARE * total):
             message = f"`{a}` and `{b}` overlap: {n} rows sat between them. Consider clarifying the boundary."
             findings.append(Finding("overlap", (a, b), n, message))
 

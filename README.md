@@ -10,7 +10,7 @@ export TYPESAFE_API_KEY=sk-...
 python -m pytest
 ```
 
-테스트는 API 키 없이 통과한다. PowerShell에서는 `$env:TYPESAFE_API_KEY = "sk-..."`.
+테스트는 API 키 없이 통과한다. 키는 환경 변수 대신 저장소 루트의 `.env`(`TYPESAFE_API_KEY=...`, gitignore됨)에 둬도 된다. 환경 변수가 있으면 그쪽이 이긴다.
 
 ## 일감 하나 처리하기
 
@@ -66,4 +66,5 @@ python tools/package.py --job $J
 - 입력 CSV에 `label` 같은 결과 컬럼 이름이 이미 있으면 실행을 거부한다. 컬럼 이름을 바꾼다.
 - 인증 오류는 전체를 멈춘다. 그 밖의 API 오류는 그 행만 `note`에 `error: ...`로 남고 검수 대상이 된다.
 - Jev는 텍스트 분류만 한다. 값 추출, 요약, 산술, 날짜 계산은 이 파이프라인의 일이 아니다.
-- 소요 시간, 비용, 정확도 수치는 Phase 4 실측 뒤에 적는다.
+- 소요 시간, 비용, 정확도 실측값은 [bench/RESULTS.md](bench/RESULTS.md). 정답이 있는 데이터로 다시 잴 때는 `bench/score.py`.
+- 100건 표본의 정확도는 전체보다 높게 나올 수 있다(실측에서 5%p 차이). 샘플 수치를 전체에 대한 약속으로 쓰지 않는다.

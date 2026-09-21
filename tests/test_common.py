@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -129,3 +130,15 @@ def test_estimate_cost_counts_state_and_questions_per_row():
     rows = [{"text": "x" * 4000, "title": "y" * 400, "ignored": "z" * 9999}] * 1000
     expected_tokens = 1000 * (question_chars + 4400) // 4
     assert common.estimate_cost(rows, config) == pytest.approx(expected_tokens * 0.042 / 1_000_000)
+
+
+def test_load_env_reads_both_separators_and_keeps_existing_values(tmp_path, monkeypatch):
+    lines = ["# comment", "LOPS_A=one", "LOPS_B: 'two'", "export LOPS_C = three", "LOPS_D=from-file"]
+    env = tmp_path / ".env"
+    env.write_text(chr(10).join(lines), encoding="utf-8")
+    for name in ("LOPS_A", "LOPS_B", "LOPS_C"):
+        monkeypatch.setenv(name, "")
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("LOPS_D", "from-shell")
+    common.load_env(env)
+    assert [os.environ[n] for n in ("LOPS_A", "LOPS_B", "LOPS_C", "LOPS_D")] == ["one", "two", "three", "from-shell"]
