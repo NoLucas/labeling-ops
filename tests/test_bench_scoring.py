@@ -59,3 +59,18 @@ def test_paired_comparison_counts_fixed_and_broken_rows():
 @pytest.mark.parametrize(("fixed", "broke", "p"), [(0, 0, 1.0), (5, 5, 1.0), (10, 0, 0.002), (0, 10, 0.002), (30, 10, 0.0022)])
 def test_sign_test(fixed, broke, p):
     assert scoring.sign_test_p(fixed, broke) == pytest.approx(p, abs=0.0002)
+
+
+def test_threshold_sweep_trades_review_volume_for_escaped_errors():
+    import threshold_sweep
+
+    rows = [
+        row("r1", "a", "0.990"), row("r2", "a", "0.930"), row("r3", "a", "0.800"),
+        row("r4", "other", "0.990"), row("r5", "", ""), row("r6", "a", "0.990"),
+    ]
+    truth = {"r1": "a", "r2": "b", "r3": "b", "r4": "a", "r5": "a"}
+    assert threshold_sweep.sweep(rows, truth, thresholds=[0.75, 0.90, 0.95]) == [
+        {"threshold": 0.75, "review_pct": 40.0, "auto_accuracy": 33.3, "escaped_pct": 40.0},
+        {"threshold": 0.90, "review_pct": 60.0, "auto_accuracy": 50.0, "escaped_pct": 20.0},
+        {"threshold": 0.95, "review_pct": 80.0, "auto_accuracy": 100.0, "escaped_pct": 0.0},
+    ]
