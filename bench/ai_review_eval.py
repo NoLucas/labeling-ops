@@ -28,6 +28,8 @@ def main(argv=None) -> int:
     parser.add_argument("--budget", type=float, default=0.10, help="검수 대상 비율")
     parser.add_argument("--limit", type=int, help="검수 대상 중 앞 N행만 (비용 확인용)")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--examples", type=int, default=0, help="dev 정답에서 라벨별로 고르게 뽑아 예시로 넣을 행 수")
+    parser.add_argument("--tag", default="", help="결과 파일 이름에 붙일 표시")
     args = parser.parse_args(argv)
 
     root = (ROOT / args.root).resolve()
@@ -39,7 +41,22 @@ def main(argv=None) -> int:
     label_col = members[0][0]
     picked = sorted(scoring.review_set(rows, members, args.budget))[: args.limit]
 
-    reviewer, cost = ai_review.claude_reviewer(config)
+    examples = []
+    if args.examples:
+        dev = common.read_csv(root / "data" / "dev.csv")
+        dev_truth = {r["id"]: r["truth"] for r in common.read_csv(root / "data" / "dev_truth.csv")}
+        key = config["questions"][0]["key"]
+        by_label = {}
+        for r in dev:
+            by_label.setdefault(dev_truth[r["id"]], []).append(r)
+        labels = sorted(by_label)
+        i = 0
+        while len(examples) < args.examples and any(by_label.values()):
+            bucket = by_label[labels[i % len(labels)]]
+            if bucket:
+                r = bucket.pop(0); examples.append((r, {key: dev_truth[r["id"]]}))
+            i += 1
+    reviewer, cost = ai_review.claude_reviewer(config, examples=examples)
     reviewed = ai_review.review_rows([rows[i] for i in picked], config, reviewer, args.workers)
     before = sum(rows[i][label_col] == truth[rows[i]["id"]] for i in picked)
     after = sum(r[label_col] == truth[r["id"]] for r in reviewed)
@@ -58,8 +75,9 @@ def main(argv=None) -> int:
         "delivered_accuracy_ai_reviewer": round(100 * (total - wrong_outside - (len(picked) - after)) / total, 2) if not args.limit else None,
         "claude_cost_usd": round(cost(), 4), "claude_cost_per_1000_reviewed_usd": round(1000 * cost() / max(len(picked), 1), 2),
         "extrapolated_scale": round(scale, 2),
+        "examples": len(examples),
     }
-    out = run_dir / f"ai_review_{int(100 * args.budget)}{'_limit' + str(args.limit) if args.limit else ''}.json"
+    out = run_dir / f"ai_review_{int(100 * args.budget)}{'_limit' + str(args.limit) if args.limit else ''}{args.tag}.json"
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     common.write_csv(out.with_suffix(".csv"), [{**r, "truth": truth[r["id"]]} for r in reviewed], [*reviewed[0], "truth"])
     print(json.dumps(result, indent=2))

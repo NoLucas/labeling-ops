@@ -34,13 +34,19 @@ def reviewable_questions(config: dict) -> list[tuple]:
     return [(q, label_col) for q, label_col, _ in common.answer_fields(config) if q["type"] == "choice"]
 
 
-def rubric(config: dict) -> str:
+def rubric(config: dict, examples=()) -> str:
+    """examples: 고객이 직접 라벨한 (행 dict, {질문 key: 라벨}) 목록. 관례를 배우는 데 쓴다."""
     parts = ["You are the second reviewer for a text labeling job. A first model already labeled each row and was "
              "unsure. Read the rule set, then give the final label for each question. Choose exactly one of the "
              "listed labels. Use the escape label only when no other label fits. Keep the reason to one sentence."]
     for q, _ in reviewable_questions(config):
         parts.append(f'\n## Question "{q["key"]}"\n{q.get("instructions") or ""}\nLabels:')
         parts += [f"- {label}: {desc}" for label, desc in q["criteria"].items()]
+    if examples:
+        parts.append("\n## Rows the customer labeled by hand\nFollow these conventions when a rule is ambiguous.")
+        for row, labels in examples:
+            state = {col: row.get(col) or "" for col in [config["text_col"], *config["context_cols"]]}
+            parts.append(f"- {json.dumps(state, ensure_ascii=False)} -> {json.dumps(labels)}")
     return "\n".join(parts)
 
 
@@ -57,21 +63,21 @@ def row_prompt(row: dict, config: dict) -> str:
     return f"Row:\n{json.dumps(state, ensure_ascii=False, indent=1)}\n\nFirst model's answer:\n{json.dumps(first, ensure_ascii=False)}"
 
 
-def claude_reviewer(config: dict, model: str = MODEL):
+def claude_reviewer(config: dict, model: str = MODEL, examples=(), effort: str = EFFORT):
     """행 하나를 판정하는 함수와, 누적 비용(USD)을 돌려주는 함수를 만든다."""
     import anthropic
 
     common.load_env()
     client = anthropic.Anthropic()
-    system = [{"type": "text", "text": rubric(config), "cache_control": {"type": "ephemeral"}}]
+    system = [{"type": "text", "text": rubric(config, examples), "cache_control": {"type": "ephemeral"}}]
     fmt = {"type": "json_schema", "schema": schema(config)}
     usage = {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0}
 
-    def review(row: dict) -> Verdict:
+    def review(row: dict, extra: str = "") -> Verdict:
         response = client.messages.create(
             model=model, max_tokens=MAX_TOKENS, system=system,
-            output_config={"effort": EFFORT, "format": fmt},
-            messages=[{"role": "user", "content": row_prompt(row, config)}],
+            output_config={"effort": effort, "format": fmt},
+            messages=[{"role": "user", "content": row_prompt(row, config) + extra}],
         )
         usage["input"] += response.usage.input_tokens
         usage["cache_read"] += response.usage.cache_read_input_tokens or 0
