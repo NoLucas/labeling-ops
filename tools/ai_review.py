@@ -18,7 +18,7 @@ import common
 
 MODEL = "claude-opus-5"
 EFFORT = "medium"
-MAX_TOKENS = 512
+MAX_TOKENS = 2048
 PROGRESS_EVERY = 50
 USD_PER_MILLION = {"input": 5.0, "cache_read": 0.5, "cache_write": 6.25, "output": 25.0}
 
@@ -96,8 +96,11 @@ def review_rows(rows, config: dict, reviewer, workers: int) -> list[dict]:
 
     def one(row):
         nonlocal done
-        verdict = reviewer(row)
         out = dict(row)
+        try:
+            verdict = reviewer(row)
+        except Exception as error:  # 한 행의 실패는 그 행만 첫 모델의 라벨로 남긴다
+            verdict = Verdict({q["key"]: row[label_col] for q, label_col in questions}, f"error: {error}")
         for q, label_col in questions:
             out[label_col] = verdict.labels[q["key"]]
         if primary_col and primary_col != "label":

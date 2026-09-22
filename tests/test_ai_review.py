@@ -54,6 +54,17 @@ def test_review_rows_replaces_labels_and_marks_changes():
     ]
 
 
+def test_a_failing_row_keeps_the_first_label_and_records_the_error():
+    config = common.load_config(FIXTURES / "sample_config.json")
+    rows = [{"id": "1", "text": "x", "label": "home", "probs_json": "{}"}]
+
+    def reviewer(row):
+        raise RuntimeError("unexpected stop_reason max_tokens")
+
+    (out,) = ai_review.review_rows(rows, config, reviewer, workers=1)
+    assert (out["label"], out["reviewer_changed"], out["reviewer_reason"]) == ("home", 0, "error: unexpected stop_reason max_tokens")
+
+
 def test_several_questions_keep_label_in_step_with_the_primary_column():
     config = common.normalize_config(
         {"questions": [{"key": "c", "criteria": {"a": "A"}}, {"key": "u", "type": "score", "criteria": ["lo", "hi"]}],
