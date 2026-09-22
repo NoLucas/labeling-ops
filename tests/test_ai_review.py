@@ -75,6 +75,21 @@ def test_several_questions_keep_label_in_step_with_the_primary_column():
     assert (out["label"], out["c_label"], out["u_label"], out["reviewer_changed"]) == ("a", "a", "1", 1)
 
 
+def test_examples_are_loaded_and_written_into_the_rubric(tmp_path):
+    config = common.load_config(FIXTURES / "sample_config.json")
+    path = tmp_path / "examples.csv"
+    common.write_csv(path, [
+        {"title": "Kettle", "description": "1.7L kettle", "label": "home"},
+        {"title": "Blank", "description": "", "label": "home"},
+        {"title": "No label", "description": "something", "label": ""},
+    ], ["title", "description", "label"])
+    examples = ai_review.load_examples(path, config)
+    assert [labels for _, labels in examples] == [{"category": "home"}]
+    text = ai_review.rubric(config, examples)
+    assert "Rows the customer labeled by hand" in text
+    assert '{"description": "1.7L kettle", "title": "Kettle", "brand": ""} -> {"category": "home"}' in text
+
+
 def test_ai_reviewed_job_packages_with_the_model_named_in_the_report(tmp_path, monkeypatch):
     job = tmp_path / "2026-09-22_acme"
     job.mkdir()
@@ -84,7 +99,7 @@ def test_ai_reviewed_job_packages_with_the_model_named_in_the_report(tmp_path, m
                          "--out", str(job / "output.csv"), "--dry-run"])
     calls = []
 
-    def fake_reviewer(config, model):
+    def fake_reviewer(config, model, examples=()):
         def review(row):
             calls.append(row["id"])
             return Verdict({"category": "home" if row["title"] == "Electric Kettle" else (row["label"] or "other")}, "r")
